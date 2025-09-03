@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Euphron</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #1a2234;
+      --text: #e7eefc;
+      --muted: #9fb1d3;
+      --primary: #5b8cff;
+      --primary-2: #7aa2ff;
+      --success: #32d583;
+      --danger: #ff6b6b;
+      --warning: #ffd166;
+      --coin: #f5c542;
+      --diamond: #7fd4ff;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: radial-gradient(1200px 800px at 80% -10%, #16203a 0%, var(--bg) 60%), var(--bg);
+      color: var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .app {
+      max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; gap: 16px;
+      grid-template-columns: 280px 1fr; align-items: start;
+    }
+    header {
+      grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-radius: var(--radius); background: linear-gradient(180deg, #0f1627, #0c1220);
+      box-shadow: var(--shadow); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(6px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .2px; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), #00e0ff);
+      display: grid; place-items: center; font-weight: 800; color: #0b1020; }
+    .nav { display: flex; gap: 8px; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid #26314a; padding: 10px 14px; border-radius: 12px;
+      cursor: pointer; transition: transform .04s ease, background .2s ease, border-color .2s ease; font-weight: 600;
+    }
+    .btn:hover { background: #223052; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; color: #091221; }
+    .btn.success { background: linear-gradient(135deg, #2dd4bf, #22c55e); border-color: transparent; color: #04140d; }
+    .btn.danger { background: linear-gradient(135deg, #ff7a7a, #ff4d4d); border-color: transparent; color: #2a0000; }
+
+    .sidebar { background: var(--panel); border: 1px solid #232d46; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); position: sticky; top: 86px; }
+    .card { background: var(--panel); border: 1px solid #232d46; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .card .head { padding: 16px 16px 0 16px; display: flex; align-items: center; justify-content: space-between; }
+    .card .body { padding: 16px; }
+
+    .balance { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pill { padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid #2a3450; display: flex; align-items: center; justify-content: space-between; }
+    .mono { font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+    .badge { font-size: 12px; padding: 4px 8px; border-radius: 10px; background: #223152; color: var(--muted); border: 1px solid #2c3a5a; }
+
+    .list { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid #2a3450; }
+    .row .meta { display: flex; flex-direction: column; gap: 6px; }
+    .teams { font-weight: 700; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .odds { display: flex; gap: 8px; }
+    .chip { padding: 8px 10px; border-radius: 10px; background: #182036; border: 1px solid #2a3450; font-weight: 600; cursor: pointer; }
+    .chip.active { outline: 2px solid var(--primary); background: #1b2747; }
+
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+
+    .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .shop-item { padding: 12px; background: var(--panel-2); border: 1px solid #2a3450; border-radius: 12px; display: grid; gap: 8px; }
+    .avatar { width: 100%; aspect-ratio: 1/1; border-radius: 12px; background: linear-gradient(135deg, #1f2a44, #28345a); display: grid; place-items: center; font-size: 42px; }
+
+    .hidden { display: none !important; }
+
+    .footnote { color: var(--muted); font-size: 12px; }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .col-8, .col-4 { grid-column: span 1; }
+      .shop-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* super-hidden hotzone for admin (bottom-right corner) */
+    .hotzone { position: fixed; right: 6px; bottom: 6px; width: 28px; height: 28px; opacity: .02; }
+
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { padding: 10px; border-bottom: 1px solid #2a3450; text-align: left; font-size: 14px; }
+    .table th { color: var(--muted); font-weight: 600; }
+
+    input, select { background: #0f162b; border: 1px solid #2a3450; color: var(--text); padding: 10px 12px; border-radius: 10px; }
+    label { font-size: 12px; color: var(--muted); }
+    .form-grid { display: grid; gap: 10px; grid-template-columns: repeat(6, 1fr); }
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-6 { grid-column: span 6; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">⚽</div>
+        <div>
+          <div>Euphron</div>
+          <div class="sub">Paris fictifs • Aucun argent réel</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn" onclick="UI.show('home')">Accueil</button>
+        <button class="btn" onclick="UI.show('bets')">Mes paris</button>
+        <button class="btn" onclick="UI.show('shop')">Boutique</button>
+        <button class="btn" onclick="UI.show('settings')">Profil</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom: 12px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="logo" style="width:44px;height:44px;">👤</div>
+          <div>
+            <div id="username" style="font-weight:700;">Joueur</div>
+            <div class="sub">ID: <span id="userId">—</span></div>
+          </div>
+        </div>
+        <button class="btn" onclick="Auth.changeName()">Renommer</button>
+      </div>
+      <div class="balance">
+        <div class="pill"><span>Pièces</span><span class="mono" id="coins">0</span></div>
+        <div class="pill"><span>Diamants</span><span class="mono" id="diamonds">0</span></div>
+      </div>
+      <div style="display:grid; gap:8px; margin-top: 12px;">
+        <button class="btn success" onclick="Economy.claimDaily()">+200 Pièces quotidiennes</button>
+        <div class="pill"><span>Échange</span><div style="display:flex; gap:6px;">
+          <input id="exchangeInput" type="number" min="0" step="100" style="width:100px" placeholder="100" />
+          <button class="btn" onclick="Economy.exchange()">Échanger</button>
+        </div></div>
+      </div>
+      <p class="footnote" style="margin-top:12px;">Ce jeu est 100% gratuit. Les pièces/diamants sont virtuels et ne peuvent pas être convertis en argent.</p>
+    </aside>
+
+    <main class="grid">
+      <!-- HOME / MATCHES -->
+      <section id="view-home" class="col-8 card">
+        <div class="head">
+          <h3>Matchs Ligue 1 – Aujourd'hui & à venir</h3>
+          <span class="badge" id="nextReset">Reset quotidien: —</span>
+        </div>
+        <div class="body">
+          <div class="list" id="matches"></div>
+        </div>
+      </section>
+
+      <section class="col-4 card">
+        <div class="head"><h3>Ticket en cours</h3><span class="badge" id="betCount">0 sélection</span></div>
+        <div class="body" id="slip">
+          <div class="sub">Sélectionnez une cote pour l'ajouter au ticket.</div>
+        </div>
+      </section>
+
+      <!-- MY BETS -->
+      <section id="view-bets" class="col-12 card hidden">
+        <div class="head"><h3>Mes paris</h3></div>
+        <div class="body">
+          <table class="table" id="betsTable">
+            <thead><tr><th>Date</th><th>Match</th><th>Sélection</th><th>Mise</th><th>Cote</th><th>Statut</th><th>Gain</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SHOP -->
+      <section id="view-shop" class="col-12 card hidden">
+        <div class="head"><h3>Boutique – Cosmétiques</h3><span class="badge">Utilise des 💎</span></div>
+        <div class="body">
+          <div class="shop-grid" id="shop"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="col-12 card hidden">
+        <div class="head"><h3>Profil & Paramètres</h3></div>
+        <div class="body">
+          <div style="display:grid; gap:12px; max-width:600px;">
+            <div>
+              <label>Nom d'utilisateur</label>
+              <input id="nameInput" type="text" placeholder="Ton pseudo" />
+              <button class="btn" onclick="Auth.setNameFromInput()">Enregistrer</button>
+            </div>
+            <div>
+              <label>Exporter les données (JSON)</label>
+              <button class="btn" onclick="Storage.export()">Exporter</button>
+              <input id="importFile" type="file" accept="application/json" onchange="Storage.import(event)" />
+            </div>
+            <div>
+              <label>Danger</label>
+              <button class="btn danger" onclick="Storage.resetAll()">Réinitialiser tout</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL (HIDDEN) -->
+      <section id="admin" class="col-12 card hidden">
+        <div class="head"><h3>Admin – Gestion des matchs & résultats</h3><span class="badge">Accès restreint</span></div>
+        <div class="body">
+          <div class="form-grid">
+            <div class="span-2">
+              <label>Date (AAAA-MM-JJ)</label>
+              <input id="adminDate" type="date" />
+            </div>
+            <div class="span-3">
+              <label>Équipe A</label>
+              <input id="adminA" type="text" placeholder="PSG" />
+            </div>
+            <div class="span-3">
+              <label>Équipe B</label>
+              <input id="adminB" type="text" placeholder="OM" />
+            </div>
+            <div>
+              <label>Cote A</label>
+              <input id="oddsA" type="number" step="0.01" placeholder="1.85" />
+            </div>
+            <div>
+              <label>Cote N</label>
+              <input id="oddsD" type="number" step="0.01" placeholder="3.40" />
+            </div>
+            <div>
+              <label>Cote B</label>
+              <input id="oddsB" type="number" step="0.01" placeholder="4.00" />
+            </div>
+            <div class="span-6" style="display:flex; gap:8px;">
+              <button class="btn success" onclick="Admin.addMatch()">Ajouter le match</button>
+              <button class="btn" onclick="Admin.loadDemo()">Charger démo</button>
+            </div>
+          </div>
+
+          <h4 style="margin-top:18px">Matchs existants</h4>
+          <table class="table" id="adminMatches">
+            <thead><tr><th>Date</th><th>Équipes</th><th>Cotes (A/N/B)</th><th>Résultat</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="hotzone" title=""></div>
+
+  <script>
+  // -------------------- PERSISTENCE --------------------
+  const DBKEY = 'omada_demo_v1';
+  const initialState = () => ({
+    user: { id: crypto.randomUUID(), name: 'Joueur', coins: 0, diamonds: 0, lastDaily: null, inventory: [] },
+    matches: [], // {id,date, a,b, odds:{A,D,B}, result:null|'A'|'D'|'B'}
+    bets: [],    // {id, matchId, pick, odds, stake, status:'open'|'won'|'lost', win:0, placedAt}
+    shop: [
+      { id: 'tshirt-blue', name: 'T-shirt Bleu', price: 5, emoji: '👕' },
+      { id: 'cap-red', name: 'Casquette Rouge', price: 3, emoji: '🧢' },
+      { id: 'boots', name: 'Chaussures', price: 8, emoji: '🥾' },
+      { id: 'scarf', name: 'Écharpe', price: 2, emoji: '🧣' },
+      { id: 'ball', name: 'Ballon Pro', price: 10, emoji: '⚽' },
+      { id: 'gloves', name: 'Gants', price: 4, emoji: '🧤' },
+    ]
+  });
+
+  const Storage = {
+    load() {
+      const raw = localStorage.getItem(DBKEY);
+      if (!raw) { const st = initialState(); localStorage.setItem(DBKEY, JSON.stringify(st)); return st; }
+      try { return JSON.parse(raw); } catch { const st = initialState(); localStorage.setItem(DBKEY, JSON.stringify(st)); return st; }
+    },
+    save() { localStorage.setItem(DBKEY, JSON.stringify(state)); UI.refresh(); },
+    export() { const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='omada-demo.json'; a.click(); },
+    import(e) { const f=e.target.files[0]; if (!f) return; const r=new FileReader(); r.onload=()=>{ try{ state=JSON.parse(r.result); Storage.save(); alert('Import réussi'); }catch{ alert('Fichier invalide'); } }; r.readAsText(f); },
+    resetAll() { if(confirm('Tout réinitialiser ?')) { state = initialState(); Storage.save(); } }
+  };
+
+  let state = Storage.load();
+
+  // -------------------- AUTH / USER --------------------
+  const Auth = {
+    changeName(){
+      const name = prompt('Nouveau pseudo ?', state.user.name) || state.user.name;
+      state.user.name = name.trim().slice(0,24) || 'Joueur';
+      Storage.save();
+    },
+    setNameFromInput(){ const el=document.getElementById('nameInput'); if(!el.value) return; state.user.name = el.value.slice(0,24); Storage.save(); },
+  };
+
+  // -------------------- ECONOMY --------------------
+  const Economy = {
+    DAILY: 200,
+    RATE: 100, // 100 coins -> 1 diamond
+    nowDateStr(){ return new Date().toISOString().slice(0,10); },
+    claimDaily(){
+      const today = this.nowDateStr();
+      if (state.user.lastDaily === today) { alert('Déjà réclamé aujourd\'hui.'); return; }
+      state.user.coins += this.DAILY;
+      state.user.lastDaily = today;
+      Storage.save();
+    },
+    exchange(){
+      const input = document.getElementById('exchangeInput');
+      let amount = parseInt(input.value||'0',10);
+      if (isNaN(amount) || amount <= 0 || amount % this.RATE !== 0) { alert(`Entre un multiple de ${this.RATE}.`); return; }
+      if (state.user.coins < amount) { alert('Solde insuffisant.'); return; }
+      const diamonds = Math.floor(amount / this.RATE);
+      state.user.coins -= amount; state.user.diamonds += diamonds; Storage.save(); input.value = '';
+    },
+  };
+
+  // -------------------- MATCHES / BETS --------------------
+  const Admin = {
+    secret: 'ligue1',
+    toggle(open){ document.getElementById('admin').classList.toggle('hidden', open===false); if(open!==false) UI.renderAdmin(); },
+    gate(){ const pass = prompt('Mot de passe admin ?'); if (pass === this.secret) { this.toggle(true); } else { alert('Accès refusé'); } },
+    addMatch(){
+      const date = document.getElementById('adminDate').value || new Date().toISOString().slice(0,10);
+      const a = (document.getElementById('adminA').value||'Équipe A').trim();
+      const b = (document.getElementById('adminB').value||'Équipe B').trim();
+      const oa = parseFloat(document.getElementById('oddsA').value||'1.80');
+      const od = parseFloat(document.getElementById('oddsD').value||'3.40');
+      const ob = parseFloat(document.getElementById('oddsB').value||'4.10');
+      const m = { id: crypto.randomUUID(), date, a, b, odds:{A:oa,D:od,B:ob}, result:null };
+      state.matches.push(m); Storage.save(); UI.clearMatchForm();
+    },
+    loadDemo(){
+      const today = new Date();
+      const d = (offset)=> new Date(today.getTime()+offset*86400000).toISOString().slice(0,10);
+      const demo = [
+        {date:d(0), a:'Paris SG', b:'Marseille', odds:{A:1.75,D:3.60,B:4.50}},
+        {date:d(0), a:'Lyon', b:'Monaco', odds:{A:2.30,D:3.30,B:3.00}},
+        {date:d(1), a:'Lille', b:'Rennes', odds:{A:2.10,D:3.10,B:3.40}},
+        {date:d(1), a:'Nice', b:'Nantes', odds:{A:1.95,D:3.20,B:3.90}},
+      ].map(m=>({id:crypto.randomUUID(), result:null, ...m}));
+      state.matches.push(...demo); Storage.save();
+    },
+    settle(matchId, result){
+      const m = state.matches.find(x=>x.id===matchId); if (!m) return; m.result = result; // 'A' | 'D' | 'B'
+      // Settle bets
+      state.bets.filter(b=>b.matchId===matchId && b.status==='open').forEach(b=>{
+        if (b.pick === result) { b.status='won'; b.win = Math.floor(b.stake * b.odds); state.user.coins += b.win; }
+        else { b.status='lost'; b.win = 0; }
+      });
+      Storage.save();
+    },
+    remove(matchId){ state.matches = state.matches.filter(m=>m.id!==matchId); Storage.save(); }
+  };
+
+  const Bets = {
+    tmpSlip: [], // {matchId, pick, odds}
+    addToSlip(matchId, pick){
+      const m = state.matches.find(x=>x.id===matchId); if(!m) return;
+      // toggle selection per match
+      this.tmpSlip = this.tmpSlip.filter(s=>s.matchId!==matchId);
+      this.tmpSlip.push({ matchId, pick, odds: m.odds[pick] });
+      UI.renderSlip();
+    },
+    place(){
+      const stake = parseInt(prompt('Mise (pièces) ? ex: 50')||'0',10);
+      if(!(stake>0)) return alert('Mise invalide.');
+      if(state.user.coins < stake) return alert('Solde insuffisant.');
+      if(this.tmpSlip.length===0) return alert('Aucune sélection.');
+      state.user.coins -= stake;
+      const eachStake = Math.floor(stake / this.tmpSlip.length);
+      this.tmpSlip.forEach(sel=>{
+        state.bets.push({ id:crypto.randomUUID(), matchId: sel.matchId, pick: sel.pick, odds: sel.odds, stake: eachStake, status:'open', win:0, placedAt: new Date().toISOString() });
+      });
+      this.tmpSlip = []; Storage.save(); alert('Pari placé !');
+    }
+  };
+
+  // -------------------- SHOP --------------------
+  const Shop = {
+    buy(id){
+      const item = state.shop.find(i=>i.id===id); if(!item) return;
+      if (state.user.diamonds < item.price) return alert('Diamants insuffisants.');
+      state.user.diamonds -= item.price; state.user.inventory.push(item.id); Storage.save();
+      alert('Acheté !');
+    }
+  };
+
+  // -------------------- UI RENDERING --------------------
+  const UI = {
+    show(view){
+      document.querySelectorAll('[id^="view-"]').forEach(s=>s.classList.add('hidden'));
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      if (view==='bets') this.renderBets();
+      if (view==='shop') this.renderShop();
+    },
+    refresh(){
+      document.getElementById('username').textContent = state.user.name;
+      document.getElementById('userId').textContent = state.user.id.slice(0,8);
+      document.getElementById('coins').textContent = state.user.coins.toString();
+      document.getElementById('diamonds').textContent = state.user.diamonds.toString();
+      this.renderMatches();
+      this.renderSlip();
+      const next = new Date(); next.setUTCHours(23,59,59,999);
+      document.getElementById('nextReset').textContent = 'Reset quotidien: minuit';
+    },
+    renderMatches(){
+      const wrap = document.getElementById('matches'); wrap.innerHTML='';
+      const today = new Date().toISOString().slice(0,10);
+      const list = [...state.matches].sort((a,b)=> a.date.localeCompare(b.date));
+      if(list.length===0) wrap.innerHTML = '<div class="sub">Aucun match. (Admin → Charger démo)</div>';
+      list.forEach(m=>{
+        const row = document.createElement('div'); row.className='row';
+        const meta = document.createElement('div'); meta.className='meta';
+        const t = document.createElement('div'); t.className='teams'; t.textContent = `${m.a} vs ${m.b}`;
+        const s = document.createElement('div'); s.className='sub'; s.textContent = `${m.date} • ${m.result?('Résultat: '+m.result): (m.date<today?'Terminé (en attente résultat)':'À venir')}`;
+        meta.append(t,s); row.append(meta);
+        const odds = document.createElement('div'); odds.className='odds';
+        ['A','D','B'].forEach(k=>{
+          const c = document.createElement('button'); c.className='chip'; c.textContent = `${k} ${m.odds[k].toFixed(2)}`;
+          c.onclick = ()=> Bets.addToSlip(m.id, k);
+          odds.append(c);
+        });
+        row.append(odds);
+        wrap.append(row);
+      });
+    },
+    renderSlip(){
+      const wrap = document.getElementById('slip'); wrap.innerHTML='';
+      document.getElementById('betCount').textContent = `${Bets.tmpSlip.length} sélection${Bets.tmpSlip.length>1?'s':''}`;
+      if(Bets.tmpSlip.length===0){ wrap.innerHTML = '<div class="sub">Sélectionnez une cote pour l\'ajouter au ticket.</div>'; return; }
+      let totalOdds = 1;
+      Bets.tmpSlip.forEach(s=>{ totalOdds *= s.odds; });
+      const list = document.createElement('div'); list.className='list';
+      Bets.tmpSlip.forEach(s=>{
+        const m = state.matches.find(x=>x.id===s.matchId);
+        const row = document.createElement('div'); row.className='row';
+        row.innerHTML = `<div class="meta"><div class="teams">${m.a} vs ${m.b}</div><div class="sub">Sélection: ${s.pick}</div></div><div class="chip active">${s.odds.toFixed(2)}</div>`;
+        list.append(row);
+      });
+      const footer = document.createElement('div'); footer.style.display='grid'; footer.style.gap='8px';
+      const pot = Math.floor(100 * totalOdds)/100;
+      footer.innerHTML = `<div class="pill" style="justify-content:space-between"><span>Cote cumulée</span><span class="mono">${pot}</span></div>`;
+      const btn = document.createElement('button'); btn.className='btn primary'; btn.textContent='Placer le pari'; btn.onclick=()=>Bets.place();
+      wrap.append(list, footer, btn);
+    },
+    renderBets(){
+      const tbody = document.querySelector('#betsTable tbody'); tbody.innerHTML='';
+      const rows = [...state.bets].reverse();
+      if(rows.length===0){ tbody.innerHTML = '<tr><td colspan="7" class="sub">Aucun pari pour le moment.</td></tr>'; return; }
+      rows.forEach(b=>{
+        const m = state.matches.find(x=>x.id===b.matchId) || {a:'?',b:'?'};
+        const tr = document.createElement('tr');
+        const gain = b.status==='won' ? b.win : 0;
+        tr.innerHTML = `<td>${new Date(b.placedAt).toLocaleString()}</td><td>${m.a} vs ${m.b}</td><td>${b.pick}</td><td>${b.stake}</td><td>${b.odds.toFixed(2)}</td><td>${b.status}</td><td>${gain}</td>`;
+        tbody.append(tr);
+      });
+    },
+    renderShop(){
+      const wrap = document.getElementById('shop'); wrap.innerHTML='';
+      state.shop.forEach(item=>{
+        const owned = state.user.inventory.includes(item.id);
+        const card = document.createElement('div'); card.className='shop-item';
+        card.innerHTML = `<div class="avatar">${item.emoji}</div><div style="display:flex; align-items:center; justify-content:space-between;"><div>${item.name}</div><div class="badge">${item.price} 💎</div></div>`;
+        const btn = document.createElement('button'); btn.className='btn'; btn.textContent = owned? 'Possédé' : 'Acheter';
+        btn.disabled = owned; btn.onclick = ()=> Shop.buy(item.id);
+        card.append(btn); wrap.append(card);
+      });
+    },
+    renderAdmin(){
+      const tb = document.querySelector('#adminMatches tbody'); tb.innerHTML='';
+      const rows = [...state.matches].sort((a,b)=> a.date.localeCompare(b.date));
+      rows.forEach(m=>{
+        const tr = document.createElement('tr');
+        const sel = `<select onchange="Admin.settle('${m.id}', this.value)"><option value="">—</option><option value="A">A</option><option value="D">N</option><option value="B">B</option></select>`;
+        tr.innerHTML = `<td>${m.date}</td><td>${m.a} vs ${m.b}</td><td>${m.odds.A.toFixed(2)} / ${m.odds.D.toFixed(2)} / ${m.odds.B.toFixed(2)}</td><td>${m.result||sel}</td><td><button class='btn' onclick="Admin.remove('${m.id}')">Supprimer</button></td>`;
+        tb.append(tr);
+      });
+    },
+    clearMatchForm(){ ['adminDate','adminA','adminB','oddsA','oddsD','oddsB'].forEach(id=>document.getElementById(id).value=''); }
+  };
+
+  // -------------------- HOTZONE + SHORTCUT --------------------
+  (function setupSecrets(){
+    document.querySelector('.hotzone').addEventListener('click', ()=> Admin.gate());
+    window.addEventListener('keydown', (e)=>{ if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==='a'){ e.preventDefault(); Admin.gate(); } });
+  })();
+
+  // -------------------- INIT --------------------
+  UI.refresh();
+  UI.renderShop();
+  </script>
+</body>
+</html>
